@@ -1,0 +1,440 @@
+"""
+Roth IRA vs Traditional 401k - numerical side-by-side comparison.
+
+Roth IRA prints on the LEFT. Traditional 401k prints on the RIGHT.
+Numbers only. No charts, no plotting libraries.
+
+Model summary
+-------------
+Roth IRA:      contributions are after-tax, growth and qualified
+               withdrawals are tax free, no employer match.
+Trad 401k:     contributions are pre-tax, employer match is available,
+               entire balance is ordinary income at withdrawal.
+
+Fairness: by default both paths spend the SAME after-tax dollars out of
+pocket each year. A pre-tax 401k dollar only costs (1 - tax_rate) after
+tax, so the 401k path can afford a larger gross contribution. Whatever
+either path cannot fit inside its IRS limit spills into a taxable
+brokerage side account so the out-of-pocket cost stays equal.
+
+Edit the Inputs block at the bottom and run:  python roth_vs_401k.py
+"""
+
+from dataclasses import dataclass, field
+from typing import List, Tuple
+
+
+# ---------------------------------------------------------------------
+# IRS limits, tax year 2026 (IRS Notice 2025-67). Verify each year.
+# ---------------------------------------------------------------------
+LIMIT_401K_BASE = 24500.0     # elective deferral
+CATCHUP_401K_50 = 8000.0      # ages 50-59 and 64+
+CATCHUP_401K_60_63 = 11250.0  # SECURE 2.0 super catch-up, ages 60-63
+LIMIT_IRA_BASE = 7500.0
+CATCHUP_IRA_50 = 1100.0
+
+
+@dataclass
+class Inputs:
+    # --- person ---
+    current_age: int = 35
+    retirement_age: int = 65
+
+    # --- salary ---
+    starting_salary: float = 95000.0
+    salary_growth: float = 0.03          # nominal, annual
+
+    # --- how much you save ---
+    savings_rate: float = 0.10           # pct of salary, measured AFTER TAX
+    fixed_savings: float = 0.0           # if > 0, overrides savings_rate
+
+    # --- existing balances ---
+    starting_roth_balance: float = 0.0
+    starting_401k_balance: float = 0.0
+
+    # --- employer match, list of (match_rate, pct_of_salary) tiers ---
+    # default = 100% of first 3%, then 50% of next 2%
+    match_tiers: List[Tuple[float, float]] = field(
+        default_factory=lambda: [(1.00, 0.03), (0.50, 0.02)]
+    )
+
+    # --- returns ---
+    expected_return: float = 0.07        # nominal, annual
+    inflation: float = 0.025
+    limit_cola: float = 0.02             # how fast IRS limits grow
+
+    # --- taxes ---
+    tax_rate_now: float = 0.24           # marginal rate while working
+    tax_rate_retirement: float = 0.22    # effective rate on 401k withdrawals
+    capital_gains_rate: float = 0.15     # side account
+    dividend_yield: float = 0.018        # taxed annually inside side account
+
+    # --- comparison mode ---
+    # "cost"  = equal after-tax out-of-pocket (recommended, default)
+    # "gross" = equal gross dollars contributed to each account
+    mode: str = "cost"
+
+    # --- toggles ---
+    use_side_account: bool = True        # invest overflow in taxable brokerage
+    apply_limits: bool = True            # enforce IRS contribution caps
+
+
+# ---------------------------------------------------------------------
+# Limit helpers
+# ---------------------------------------------------------------------
+def limit_401k(age: int, year_index: int, cola: float) -> float:
+    infl = (1.0 + cola) ** year_index
+    base = LIMIT_401K_BASE * infl
+    if 60 <= age <= 63:
+        return base + CATCHUP_401K_60_63 * infl
+    if age >= 50:
+        return base + CATCHUP_401K_50 * infl
+    return base
+
+
+def limit_ira(age: int, year_index: int, cola: float) -> float:
+    infl = (1.0 + cola) ** year_index
+    base = LIMIT_IRA_BASE * infl
+    if age >= 50:
+        return base + CATCHUP_IRA_50 * infl
+    return base
+
+
+def employer_match(salary: float, deferral: float,
+                   tiers: List[Tuple[float, float]]) -> float:
+    """Two-tier (or n-tier) match on the employee deferral percentage."""
+    if salary <= 0:
+        return 0.0
+    pct = deferral / salary
+    match = 0.0
+    used = 0.0
+    for rate, cap in tiers:
+        avail = max(0.0, min(pct - used, cap))
+        match += salary * avail * rate
+        used += cap
+        if pct <= used:
+            break
+    return match
+
+
+# ---------------------------------------------------------------------
+# Taxable side account
+# ---------------------------------------------------------------------
+class SideAccount:
+    """Brokerage account. Dividends taxed each year, gains taxed at the end."""
+
+    def __init__(self, cg_rate: float, div_yield: float):
+        self.value = 0.0
+        self.basis = 0.0
+        self.cg_rate = cg_rate
+        self.div_yield = div_yield
+        self.contributed = 0.0
+
+    def add(self, amount: float) -> None:
+        if amount <= 0:
+            return
+        self.value += amount
+        self.basis += amount
+        self.contributed += amount
+
+    def grow(self, total_return: float) -> None:
+        if self.value <= 0:
+            return
+        div = self.value * self.div_yield
+        appreciation = self.value * (total_return - self.div_yield)
+        div_net = div * (1.0 - self.cg_rate)
+        self.value += div_net + appreciation
+        self.basis += div_net
+
+    def after_tax(self) -> float:
+        gain = max(0.0, self.value - self.basis)
+        return self.value - gain * self.cg_rate
+
+
+# ---------------------------------------------------------------------
+# Core projection
+# ---------------------------------------------------------------------
+def project(cfg: Inputs) -> dict:
+    years = cfg.retirement_age - cfg.current_age
+    if years <= 0:
+        raise ValueError("retirement_age must be greater than current_age")
+    if not 0.0 <= cfg.tax_rate_now < 1.0:
+        raise ValueError("tax_rate_now must be between 0 and 1")
+
+    r = cfg.expected_return
+
+    roth_bal = cfg.starting_roth_balance
+    trad_bal = cfg.starting_401k_balance
+
+    roth_side = SideAccount(cfg.capital_gains_rate, cfg.dividend_yield)
+    trad_side = SideAccount(cfg.capital_gains_rate, cfg.dividend_yield)
+
+    roth_in_total = 0.0
+    trad_in_total = 0.0
+    match_total = 0.0
+    roth_cost_total = 0.0
+    trad_cost_total = 0.0
+    tax_saved_total = 0.0
+
+    roth_capped_years = 0
+    trad_capped_years = 0
+    salary_end = cfg.starting_salary
+
+    for y in range(years):
+        age = cfg.current_age + y
+        salary = cfg.starting_salary * (1.0 + cfg.salary_growth) ** y
+        salary_end = salary
+
+        # after-tax dollars committed to saving this year
+        if cfg.fixed_savings > 0:
+            budget = cfg.fixed_savings * (1.0 + cfg.salary_growth) ** y
+        else:
+            budget = salary * cfg.savings_rate
+
+        cap_ira = limit_ira(age, y, cfg.limit_cola) if cfg.apply_limits else 1e12
+        cap_401k = limit_401k(age, y, cfg.limit_cola) if cfg.apply_limits else 1e12
+
+        # ---- Roth IRA path ----
+        # budget is already after-tax money, so it goes in dollar for dollar
+        roth_want = budget
+        roth_in = min(roth_want, cap_ira)
+        if roth_want > cap_ira:
+            roth_capped_years += 1
+        roth_cost = roth_in
+        roth_overflow = budget - roth_cost
+
+        # ---- Traditional 401k path ----
+        if cfg.mode == "gross":
+            # same gross dollars as the Roth contribution
+            trad_want = roth_want
+        else:
+            # same after-tax cost, grossed up by the tax deduction
+            trad_want = budget / (1.0 - cfg.tax_rate_now)
+        trad_in = min(trad_want, cap_401k)
+        if trad_want > cap_401k:
+            trad_capped_years += 1
+        trad_cost = trad_in * (1.0 - cfg.tax_rate_now)
+        tax_saved_total += trad_in * cfg.tax_rate_now
+
+        # leftover after-tax dollars go to the taxable brokerage
+        trad_overflow = max(0.0, budget - trad_cost)
+
+        match = employer_match(salary, trad_in, cfg.match_tiers)
+
+        # ---- fund the accounts ----
+        roth_bal += roth_in
+        trad_bal += trad_in + match
+        if cfg.use_side_account:
+            roth_side.add(roth_overflow)
+            trad_side.add(trad_overflow)
+
+        roth_in_total += roth_in
+        trad_in_total += trad_in
+        match_total += match
+        roth_cost_total += roth_cost + (roth_overflow if cfg.use_side_account else 0.0)
+        trad_cost_total += trad_cost + (trad_overflow if cfg.use_side_account else 0.0)
+
+        # ---- grow one year ----
+        roth_bal *= (1.0 + r)
+        trad_bal *= (1.0 + r)
+        roth_side.grow(r)
+        trad_side.grow(r)
+
+    # ---- retirement-day accounting ----
+    roth_side_at = roth_side.after_tax()
+    trad_side_at = trad_side.after_tax()
+
+    roth_tax_due = 0.0
+    trad_tax_due = trad_bal * cfg.tax_rate_retirement
+
+    roth_total = roth_bal + roth_side_at
+    trad_total = (trad_bal - trad_tax_due) + trad_side_at
+
+    deflator = (1.0 + cfg.inflation) ** years
+
+    # retirement tax rate that makes the two paths tie
+    if trad_bal > 0:
+        breakeven = 1.0 - (roth_total - trad_side_at) / trad_bal
+    else:
+        breakeven = float("nan")
+
+    return {
+        "years": years,
+        "salary_end": salary_end,
+        "roth_contrib": roth_in_total,
+        "trad_contrib": trad_in_total,
+        "match": match_total,
+        "tax_saved": tax_saved_total,
+        "roth_cost": roth_cost_total,
+        "trad_cost": trad_cost_total,
+        "roth_bal": roth_bal,
+        "trad_bal": trad_bal,
+        "roth_side": roth_side.value,
+        "trad_side": trad_side.value,
+        "roth_side_in": roth_side.contributed,
+        "trad_side_in": trad_side.contributed,
+        "roth_side_at": roth_side_at,
+        "trad_side_at": trad_side_at,
+        "roth_tax_due": roth_tax_due,
+        "trad_tax_due": trad_tax_due,
+        "roth_total": roth_total,
+        "trad_total": trad_total,
+        "roth_pv": roth_total / deflator,
+        "trad_pv": trad_total / deflator,
+        "breakeven_ret_rate": breakeven,
+        "roth_capped_years": roth_capped_years,
+        "trad_capped_years": trad_capped_years,
+    }
+
+
+# ---------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------
+W_LABEL = 32
+W_COL = 18
+W_TOTAL = W_LABEL + 2 * W_COL
+
+
+def money(x: float) -> str:
+    if abs(x) < 0.5:
+        x = 0.0
+    return "{:>,.0f}".format(x)
+
+
+def pct(x: float) -> str:
+    return "{:.2f}%".format(x * 100.0)
+
+
+def rule(ch: str = "=") -> str:
+    return ch * W_TOTAL
+
+
+def row(label: str, left: str, right: str) -> str:
+    return "{:<{a}}{:>{b}}{:>{b}}".format(label, left, right,
+                                          a=W_LABEL, b=W_COL)
+
+
+def money_row(label: str, left: float, right: float) -> str:
+    return row(label, money(left), money(right))
+
+
+def report(cfg: Inputs, res: dict) -> str:
+    out = []
+    a = out.append
+
+    a(rule())
+    a("  ROTH IRA vs TRADITIONAL 401(K)")
+    a(rule())
+    a("")
+    a("ASSUMPTIONS")
+    a("-" * W_TOTAL)
+    a("  Age now / at retirement        {} -> {}   ({} years)".format(
+        cfg.current_age, cfg.retirement_age, res["years"]))
+    a("  Starting salary               {}".format(money(cfg.starting_salary)))
+    a("  Salary at retirement          {}".format(money(res["salary_end"])))
+    a("  Salary growth                 {}".format(pct(cfg.salary_growth)))
+    if cfg.fixed_savings > 0:
+        a("  Savings, after tax            {} per year".format(
+            money(cfg.fixed_savings)))
+    else:
+        a("  Savings rate, after tax       {} of salary".format(
+            pct(cfg.savings_rate)))
+    a("  Expected return               {}".format(pct(cfg.expected_return)))
+    a("  Inflation                     {}".format(pct(cfg.inflation)))
+    a("  Tax rate now                  {}".format(pct(cfg.tax_rate_now)))
+    a("  Tax rate in retirement        {}".format(pct(cfg.tax_rate_retirement)))
+    a("  Capital gains rate            {}".format(pct(cfg.capital_gains_rate)))
+    tiers = ", ".join("{} of {}".format(pct(m), pct(c))
+                      for m, c in cfg.match_tiers)
+    a("  Employer match                {}".format(tiers if tiers else "none"))
+    a("  Comparison basis              {}".format(
+        "equal after-tax cost" if cfg.mode == "cost" else "equal gross dollars"))
+    a("")
+
+    a(rule())
+    a(row("", "ROTH IRA", "401(K)"))
+    a(rule())
+
+    a("CONTRIBUTIONS OVER {} YEARS".format(res["years"]))
+    a(money_row("  Into the account", res["roth_contrib"], res["trad_contrib"]))
+    a(money_row("  Employer match", 0.0, res["match"]))
+    a(money_row("  Into taxable side account",
+                res["roth_side_in"], res["trad_side_in"]))
+    a(money_row("  Income tax deferred", 0.0, res["tax_saved"]))
+    a(money_row("  Total out of pocket", res["roth_cost"], res["trad_cost"]))
+    a("")
+
+    a("BALANCE AT RETIREMENT")
+    a(money_row("  Retirement account", res["roth_bal"], res["trad_bal"]))
+    a(money_row("  Taxable side account", res["roth_side"], res["trad_side"]))
+    a(money_row("  Gross total",
+                res["roth_bal"] + res["roth_side"],
+                res["trad_bal"] + res["trad_side"]))
+    a("")
+
+    a("TAXES DUE")
+    a(money_row("  Ordinary income tax", -res["roth_tax_due"],
+                -res["trad_tax_due"]))
+    a(money_row("  Capital gains tax",
+                -(res["roth_side"] - res["roth_side_at"]),
+                -(res["trad_side"] - res["trad_side_at"])))
+    a("")
+
+    a("-" * W_TOTAL)
+    a(money_row("AFTER-TAX VALUE", res["roth_total"], res["trad_total"]))
+    a(money_row("IN TODAY'S DOLLARS", res["roth_pv"], res["trad_pv"]))
+    a("-" * W_TOTAL)
+    a("")
+
+    diff = res["roth_total"] - res["trad_total"]
+    if abs(diff) < 1.0:
+        a("RESULT: dead even.")
+    elif diff > 0:
+        a("RESULT: Roth IRA wins by {} ({} in today's dollars).".format(
+            money(diff), money(res["roth_pv"] - res["trad_pv"])))
+    else:
+        a("RESULT: Traditional 401(k) wins by {} ({} in today's dollars).".format(
+            money(-diff), money(res["trad_pv"] - res["roth_pv"])))
+
+    be = res["breakeven_ret_rate"]
+    if be == be:  # not NaN
+        a("Break-even retirement tax rate: {}".format(pct(be)))
+        if be < 0:
+            a("  The 401(k) cannot catch up even at a 0% retirement rate.")
+        elif be > 1:
+            a("  The Roth cannot catch up at any plausible retirement rate.")
+        else:
+            a("  Below that rate the 401(k) wins. Above it the Roth wins.")
+            a("  You assumed {}.".format(pct(cfg.tax_rate_retirement)))
+
+    if res["roth_capped_years"]:
+        a("NOTE: IRA limit was binding in {} of {} years.".format(
+            res["roth_capped_years"], res["years"]))
+    if res["trad_capped_years"]:
+        a("NOTE: 401(k) deferral limit was binding in {} of {} years.".format(
+            res["trad_capped_years"], res["years"]))
+    a(rule())
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------
+# Run
+# ---------------------------------------------------------------------
+if __name__ == "__main__":
+    cfg = Inputs(
+        current_age=35,
+        retirement_age=65,
+        starting_salary=95000.0,
+        salary_growth=0.03,
+        savings_rate=0.10,
+        starting_roth_balance=0.0,
+        starting_401k_balance=0.0,
+        match_tiers=[(1.00, 0.03), (0.50, 0.02)],
+        expected_return=0.07,
+        inflation=0.025,
+        tax_rate_now=0.24,
+        tax_rate_retirement=0.22,
+        capital_gains_rate=0.15,
+        mode="cost",
+    )
+    print(report(cfg, project(cfg)))

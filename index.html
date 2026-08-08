@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roth IRA vs Traditional 401(k)</title>
-<meta name="description" content="Side-by-side after-tax comparison of a Roth IRA and a traditional 401(k) on equal out-of-pocket dollars.">
+<title>Where the next dollar goes</title>
+<meta name="description" content="After the employer match, does the next dollar belong in the Roth IRA or the pre-tax 401(k)?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,7 +19,8 @@
   --rule2:#E4E9ED;
   --roth:#0E7C74;
   --trad:#4A47A3;
-  --gutter:240px;
+  --free:#8A6A16;
+  --gutter:230px;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -27,31 +28,17 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--paper);
-  color:var(--ink);
-  font-family:var(--sans);
-  font-size:16px;
-  line-height:1.45;
-  -webkit-font-smoothing:antialiased;
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
 }
 
-/* ---------- top bar ---------- */
 .bar{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:14px 24px;
-  border-bottom:1px solid var(--rule);
-  background:var(--card);
-  position:sticky;top:0;z-index:40;
+  padding:14px 24px;border-bottom:1px solid var(--rule);
+  background:var(--card);position:sticky;top:0;z-index:40;
 }
-.wordmark{
-  font-weight:800;font-stretch:118%;
-  font-size:14px;letter-spacing:.14em;text-transform:uppercase;
-  margin:0;
-}
-.wordmark .sep{color:var(--ink3);font-weight:500;margin:0 .5em}
-.wordmark .a{color:var(--roth)}
-.wordmark .b{color:var(--trad)}
-
+.wordmark{font-weight:800;font-stretch:118%;font-size:13px;
+  letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--ink2)}
 .btn{
   font-family:var(--sans);font-size:12px;font-weight:700;
   letter-spacing:.1em;text-transform:uppercase;
@@ -63,214 +50,194 @@ body{
 .btn.ghost:hover{background:var(--ink);color:var(--card)}
 :focus-visible{outline:2px solid var(--trad);outline-offset:2px}
 
-/* ---------- stage ---------- */
-.stage{max-width:1080px;margin:0 auto;padding:26px 24px 64px}
+.stage{max-width:1040px;margin:0 auto;padding:26px 24px 56px}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:3px}
 
-/* the two halves, made visible as tinted fields either side of the gutter */
+.answer{padding:34px 32px 30px;margin-bottom:16px}
+.kicker{font-size:10px;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink3);margin:0 0 10px}
+.answer h1{
+  font-size:clamp(26px,4.2vw,42px);font-weight:800;font-stretch:108%;
+  letter-spacing:-.025em;line-height:1.1;margin:0 0 12px;
+}
+.answer .lede{margin:0;color:var(--ink2);font-size:15px;max-width:66ch}
+.answer .lede b{color:var(--ink);font-weight:600}
+
+.gauge{
+  display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap;
+  margin-top:24px;padding-top:22px;border-top:1px solid var(--rule2);
+}
+.gauge .dial{flex-shrink:0}
+.gauge .num{font-family:var(--mono);font-size:38px;font-weight:600;
+  letter-spacing:-.03em;line-height:.95;display:block}
+.gauge .lab{font-size:9.5px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink3);display:block;margin-top:7px}
+.gauge .cap{font-size:13px;color:var(--ink2);max-width:48ch;padding-top:2px}
+.gauge .cap b{color:var(--ink);font-weight:600}
+
+.locked{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 24px;margin-bottom:16px;
+  background:#FCF6E7;border:1px solid #E8D9AE;border-radius:3px;
+}
+.locked .tag{font-size:10px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--free);white-space:nowrap}
+.locked .amt{font-family:var(--mono);font-size:22px;font-weight:600;
+  color:var(--free);letter-spacing:-.02em}
+.locked .txt{font-size:13px;color:#6B551F;flex:1;min-width:220px}
+.alert{background:#FBE9E7;border-color:#E5B4AC}
+.alert .tag,.alert .amt{color:#9C3A28}
+.alert .txt{color:#7D3626}
+
+.fall{padding:26px 32px 30px;margin-bottom:16px}
+.fall h2,.grid h2{font-size:11px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink3);margin:0 0 4px}
+.fall .note{font-size:13px;color:var(--ink2);margin:0 0 20px}
+.step{display:grid;grid-template-columns:26px 1fr auto;gap:14px;
+  align-items:start;padding:13px 0;border-top:1px solid var(--rule2)}
+.step:first-child{border-top:0}
+.ord{font-family:var(--mono);font-size:12px;color:var(--ink3);
+  padding-top:4px;font-weight:500}
+.step .nm{font-size:15px;font-weight:600;margin:0}
+.step .ds{font-size:12.5px;color:var(--ink2);margin:2px 0 0}
+.step .money{font-family:var(--mono);font-size:16px;font-weight:600;
+  text-align:right;white-space:nowrap;display:block}
+.step .cost{font-family:var(--mono);font-size:11.5px;color:var(--ink3);
+  text-align:right;display:block;margin-top:2px;white-space:nowrap}
+.track{height:4px;background:var(--rule2);border-radius:2px;margin-top:8px}
+.track i{display:block;height:4px;border-radius:2px}
+.st-free .nm,.st-free .money{color:var(--free)}
+.st-free .track i{background:var(--free)}
+.st-roth .nm,.st-roth .money{color:var(--roth)}
+.st-roth .track i{background:var(--roth)}
+.st-trad .nm,.st-trad .money{color:var(--trad)}
+.st-trad .track i{background:var(--trad)}
+.st-tax .nm,.st-tax .money{color:var(--ink2)}
+.st-tax .track i{background:var(--ink3)}
+.switch{
+  display:flex;align-items:center;gap:12px;margin:0;padding:12px 0 4px;
+  font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink3);
+}
+.switch::before,.switch::after{content:"";flex:1;height:1px;background:var(--rule)}
+.switch.key{color:var(--ink)}
+
+.grid{padding:26px 30px 30px}
 .split{
-  background:
-    linear-gradient(to right,
-      rgba(14,124,116,.05) 0,
-      rgba(14,124,116,.05) calc(50% - 120px),
-      var(--card) calc(50% - 120px),
-      var(--card) calc(50% + 120px),
-      rgba(74,71,163,.05) calc(50% + 120px),
-      rgba(74,71,163,.05) 100%);
-  border:1px solid var(--rule);
-  border-radius:3px;
-  padding:0 30px 30px;
+  margin-top:16px;
+  background:linear-gradient(to right,
+    rgba(14,124,116,.05) 0,rgba(14,124,116,.05) calc(50% - 115px),
+    transparent calc(50% - 115px),transparent calc(50% + 115px),
+    rgba(74,71,163,.05) calc(50% + 115px),rgba(74,71,163,.05) 100%);
+  border:1px solid var(--rule2);border-radius:3px;padding:0 22px 24px;
 }
-
-/* the split grid: every row uses it, so the two sides always align */
-.row{
-  display:grid;
-  grid-template-columns:1fr var(--gutter) 1fr;
-  align-items:baseline;
-}
-
-/* ---------- hero ---------- */
-.hero{padding:44px 0 30px;border-bottom:1px solid var(--rule)}
-.hero .side{padding-bottom:6px}
-.hero .side.l{text-align:right;padding-right:26px}
-.hero .side.r{text-align:left;padding-left:26px}
-.eyebrow{
-  font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
-  margin:0 0 2px;
-}
+.row{display:grid;grid-template-columns:1fr var(--gutter) 1fr;align-items:baseline}
+.head{padding:20px 0 16px;border-bottom:1px solid var(--rule)}
+.head .side{padding-bottom:2px}
+.head .side.l{text-align:right;padding-right:24px}
+.head .side.r{text-align:left;padding-left:24px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;margin:0 0 3px}
 .eyebrow.l{color:var(--roth)}
 .eyebrow.r{color:var(--trad)}
-.sub{font-size:12px;color:var(--ink3);margin:0 0 14px;letter-spacing:.02em}
-.big{
-  font-family:var(--mono);font-weight:600;
-  font-size:clamp(30px,5.2vw,54px);
-  letter-spacing:-.02em;line-height:1;
-  font-variant-numeric:tabular-nums;
-  margin:0;
-}
+.sub{font-size:11.5px;color:var(--ink3);margin:0 0 12px}
+.big{font-family:var(--mono);font-weight:600;font-size:clamp(24px,3.6vw,34px);
+  letter-spacing:-.025em;line-height:1;font-variant-numeric:tabular-nums;margin:0}
 .big.l{color:var(--roth)}
 .big.r{color:var(--trad)}
-.today{
-  font-family:var(--mono);font-size:13px;color:var(--ink2);
-  margin:10px 0 0;font-variant-numeric:tabular-nums;
-}
-.hero .mid{
-  text-align:center;align-self:end;padding-bottom:10px;
-}
-.midlabel{
-  font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ink3);margin:0;
-}
-.midyears{
-  font-family:var(--mono);font-size:12px;color:var(--ink2);margin:5px 0 0;
-}
+.win{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;padding:3px 7px;border-radius:2px;margin-top:9px;
+  background:var(--ink);color:var(--card)}
+.head .mid{text-align:center;align-self:end;padding-bottom:6px}
+.midlabel{font-size:10px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink3);margin:0}
+.midyears{font-family:var(--mono);font-size:12px;color:var(--ink2);margin:5px 0 0}
 
-/* ---------- ledger ---------- */
-.section{padding:22px 0 4px}
-.sectionhead{
-  font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
-  color:var(--ink3);text-align:center;margin:0 0 14px;
-}
-.line{
-  padding:9px 0;border-top:1px solid var(--rule2);
-}
+.section{padding:20px 0 2px}
+.sectionhead{font-size:10px;font-weight:700;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink3);text-align:center;margin:0 0 12px}
+.line{padding:8px 0;border-top:1px solid var(--rule2)}
 .line:first-of-type{border-top:1px solid var(--rule)}
-.line .val{
-  font-family:var(--mono);font-size:16px;font-weight:500;
-  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-}
-.line .val.l{text-align:right;padding-right:26px}
-.line .val.r{text-align:left;padding-left:26px}
-.line.total .val{font-weight:600}
+.line .val{font-family:var(--mono);font-size:15px;font-weight:500;
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.line .val.l{text-align:right;padding-right:24px}
+.line .val.r{text-align:left;padding-left:24px}
 .line.total{border-top:1px solid var(--ink)}
+.line.total .val{font-weight:600}
 .line .val.zero{color:var(--ink3)}
 .line .val.neg{color:#A2402F}
-
 .gut{text-align:center}
-.gutlabel{
-  font-size:11px;letter-spacing:.06em;color:var(--ink2);
-  display:block;line-height:1.3;
-}
+.gutlabel{font-size:11px;letter-spacing:.05em;color:var(--ink2);
+  display:block;line-height:1.3}
 .line.total .gutlabel{color:var(--ink);font-weight:600}
-
-/* the delta spine: a centre axis with a bar leaning toward the bigger number */
-.spine{
-  position:relative;display:block;height:15px;margin:10px auto 0;width:170px;
-}
-.spine::before{
-  content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;
-  background:#B4BFC9;
-}
-.spine i{
-  position:absolute;top:6px;height:4px;display:block;border-radius:2px;
-}
+.spine{position:relative;display:block;height:14px;margin:9px auto 0;width:150px}
+.spine::before{content:"";position:absolute;left:50%;top:0;bottom:0;
+  width:1px;background:#B4BFC9}
+.spine i{position:absolute;top:5px;height:4px;display:block;border-radius:2px}
 .spine i.l{right:50%;background:var(--roth)}
 .spine i.r{left:50%;background:var(--trad)}
 
-/* ---------- verdict ---------- */
-.verdict{
-  margin-top:34px;background:var(--card);
-  border:1px solid var(--rule);border-radius:3px;
-  padding:26px 30px;
-}
-.verdict h2{
-  font-size:clamp(19px,2.6vw,26px);font-weight:700;font-stretch:106%;
-  letter-spacing:-.015em;margin:0 0 6px;line-height:1.25;
-}
-.verdict h2 .amt{font-family:var(--mono);font-weight:600;letter-spacing:-.02em}
-.verdict p{margin:0;color:var(--ink2);font-size:14px;max-width:62ch}
-.be{
-  display:flex;align-items:baseline;gap:14px;
-  margin-top:20px;padding-top:18px;border-top:1px solid var(--rule2);
-  flex-wrap:wrap;
-}
-.be .num{
-  font-family:var(--mono);font-size:30px;font-weight:600;
-  letter-spacing:-.02em;line-height:1;
-}
-.be .cap{font-size:13px;color:var(--ink2);max-width:52ch}
-.flag{
-  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.14em;
-  text-transform:uppercase;padding:3px 8px;border-radius:2px;margin-top:14px;
-}
-.flag.warn{background:#FBEEDC;color:#7A5216}
-
-/* ---------- drawer ---------- */
-.scrim{
-  position:fixed;inset:0;background:rgba(19,25,34,.42);
-  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:50;
-}
+.scrim{position:fixed;inset:0;background:rgba(19,25,34,.42);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:50}
 .scrim.open{opacity:1;pointer-events:auto}
-.drawer{
-  position:fixed;top:0;right:0;height:100%;width:min(420px,100%);
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(410px,100%);
   background:var(--card);border-left:1px solid var(--rule);
   transform:translateX(100%);transition:transform .26s cubic-bezier(.22,.7,.3,1);
-  z-index:60;display:flex;flex-direction:column;
-}
+  z-index:60;display:flex;flex-direction:column}
 .drawer.open{transform:none}
-.drawerhead{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:16px 22px;border-bottom:1px solid var(--rule);
-}
-.drawerhead h2{
-  font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;margin:0;
-}
-.x{
-  border:0;background:none;font-size:22px;line-height:1;cursor:pointer;
-  color:var(--ink2);padding:4px 8px;
-}
-.drawerbody{overflow-y:auto;padding:6px 22px 28px;flex:1}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;border-bottom:1px solid var(--rule)}
+.drawerhead h2{font-size:12px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;margin:0}
+.x{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;
+  color:var(--ink2);padding:4px 8px}
+.drawerbody{overflow-y:auto;padding:8px 22px 28px;flex:1}
 fieldset{border:0;border-top:1px solid var(--rule2);margin:0;padding:18px 0 6px}
-legend{
-  font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--ink3);padding:0;
-}
-.f{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
-.f label{font-size:13px;color:var(--ink);flex:1}
-.f .hint{display:block;font-size:11px;color:var(--ink3)}
-input[type=number],select{
-  font-family:var(--mono);font-size:14px;
+fieldset:first-of-type{border-top:0}
+legend{font-size:10px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink3);padding:0}
+.f{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:0 0 12px}
+.f label{font-size:13.5px;color:var(--ink);flex:1}
+.f .hint{display:block;font-size:11px;color:var(--ink3);line-height:1.35}
+input[type=number]{font-family:var(--mono);font-size:14px;
   width:104px;padding:7px 9px;text-align:right;
-  border:1px solid var(--rule);border-radius:2px;background:var(--paper);
-  color:var(--ink);
-}
-select{width:150px;text-align:left;font-family:var(--sans);font-size:13px}
-input[type=number]:focus,select:focus{border-color:var(--trad);background:var(--card)}
-.pair{display:flex;gap:8px}
-.pair input{width:64px}
+  border:1px solid var(--rule);border-radius:2px;background:var(--paper);color:var(--ink)}
+input[type=number]:focus{border-color:var(--trad);background:var(--card)}
+.fixed{font-size:12px;color:var(--ink2);line-height:1.75;margin:6px 0 0}
+.fixed span{font-family:var(--mono);color:var(--ink)}
+.fixed em{color:var(--ink3);font-style:normal}
 .drawerfoot{padding:14px 22px;border-top:1px solid var(--rule);display:flex;gap:10px}
-.note{font-size:11px;color:var(--ink3);margin:14px 0 0;line-height:1.5}
 
-footer{
-  max-width:1180px;margin:0 auto;padding:0 24px 48px;
-  font-size:12px;color:var(--ink3);line-height:1.6;
-}
+footer{max-width:1040px;margin:0 auto;padding:0 24px 48px;
+  font-size:12px;color:var(--ink3);line-height:1.65}
 footer strong{color:var(--ink2);font-weight:600}
+footer p{margin:0 0 10px}
 
-/* ---------- mobile: stack the gutter, keep the halves ---------- */
 @media (max-width:840px){
-  .split{
-    padding:0 16px 20px;
-    background:linear-gradient(to right,
-      rgba(14,124,116,.05) 0,rgba(14,124,116,.05) 50%,
-      rgba(74,71,163,.05) 50%,rgba(74,71,163,.05) 100%);
-  }
-  .row{grid-template-columns:1fr 1fr;column-gap:14px}
-  .gut{grid-column:1/-1;order:-1;text-align:left;margin-bottom:4px}
-  .gutlabel{font-size:11px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+  .stage,.bar,footer{padding-left:16px;padding-right:16px}
+  .answer,.fall,.grid{padding-left:20px;padding-right:20px}
+  .split{padding:0 14px 18px;background:linear-gradient(to right,
+    rgba(14,124,116,.05) 0,rgba(14,124,116,.05) 50%,
+    rgba(74,71,163,.05) 50%,rgba(74,71,163,.05) 100%)}
+  .row{grid-template-columns:1fr 1fr;column-gap:12px}
+  .gut{grid-column:1/-1;order:-1;text-align:left;margin-bottom:3px}
+  .gutlabel{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;
+    text-transform:uppercase}
   .spine{display:none}
   .line .val.l{text-align:left;padding-right:0}
   .line .val.r{text-align:right;padding-left:0}
-  .hero{padding:30px 0 22px}
-  .hero .side{grid-column:1/-1;text-align:left;padding:0 0 26px}
-  .hero .side.l,.hero .side.r{text-align:left;padding-left:0;padding-right:0}
-  .hero .side.r{padding-bottom:0}
-  .hero .mid{grid-column:1/-1;order:-1;text-align:left;padding-bottom:20px}
+  .head .side{grid-column:1/-1;text-align:left;padding:0 0 20px}
+  .head .side.l,.head .side.r{text-align:left;padding-left:0;padding-right:0}
+  .head .side.r{padding-bottom:0}
+  .head .mid{grid-column:1/-1;order:-1;text-align:left;padding-bottom:16px}
   .midyears{display:inline;margin-left:8px}
   .sectionhead{text-align:left}
-  .stage,.bar,footer{padding-left:16px;padding-right:16px}
-  .line .val{font-size:15px}
+  .line .val{font-size:14px}
+  .step{grid-template-columns:20px 1fr;gap:10px}
+  .step .money,.step .cost{text-align:left}
+  .step > div:last-child{grid-column:2;margin-top:6px}
 }
-
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important}
 }
@@ -279,113 +246,105 @@ footer strong{color:var(--ink2);font-weight:600}
 <body>
 
 <div class="bar">
-  <p class="wordmark"><span class="a">Roth IRA</span><span class="sep">/</span><span class="b">401(k)</span></p>
-  <button class="btn" id="openBtn" aria-controls="drawer" aria-expanded="false">Assumptions</button>
+  <p class="wordmark">Where the next dollar goes</p>
+  <button class="btn" id="openBtn" aria-controls="drawer" aria-expanded="false">Inputs</button>
 </div>
 
 <main class="stage">
 
-  <div class="split">
-
-  <div class="hero row">
-    <div class="side l">
-      <p class="eyebrow l">Roth IRA</p>
-      <p class="sub">After-tax contributions, tax-free withdrawals</p>
-      <p class="big l" id="heroRoth">0</p>
-      <p class="today"><span id="pvRoth">0</span> in today's dollars</p>
-    </div>
-    <div class="mid">
-      <p class="midlabel">What you keep</p>
-      <p class="midyears" id="midYears"></p>
-    </div>
-    <div class="side r">
-      <p class="eyebrow r">Traditional 401(k)</p>
-      <p class="sub">Pre-tax contributions, taxed on withdrawal</p>
-      <p class="big r" id="heroTrad">0</p>
-      <p class="today"><span id="pvTrad">0</span> in today's dollars</p>
-    </div>
-  </div>
-
-  <div id="ledger"></div>
-
-  </div>
-
-  <div class="verdict">
-    <h2 id="verdictLine">Calculating</h2>
-    <p id="verdictSub"></p>
-    <div class="be">
-      <span class="num" id="beNum">0%</span>
+  <section class="panel answer">
+    <p class="kicker">The decision</p>
+    <h1 id="verdict">Calculating</h1>
+    <p class="lede" id="lede"></p>
+    <div class="gauge">
+      <span class="dial"><span class="num" id="beNum">0%</span>
+      <span class="lab" id="beLab">Switch point</span></span>
       <span class="cap" id="beCap"></span>
     </div>
-    <div id="flags"></div>
+  </section>
+
+  <div class="locked" id="locked">
+    <span class="tag" id="lockTag">Locked in</span>
+    <span class="amt" id="lockAmt">$0</span>
+    <span class="txt" id="lockTxt"></span>
   </div>
+
+  <section class="panel fall">
+    <h2>This year's order</h2>
+    <p class="note" id="fallNote"></p>
+    <div id="steps"></div>
+  </section>
+
+  <section class="panel grid">
+    <h2>Both orders, run to retirement</h2>
+    <div class="split">
+      <div class="head row">
+        <div class="side l">
+          <p class="eyebrow l">Roth IRA first</p>
+          <p class="sub">Match, then fill the Roth, then the 401(k)</p>
+          <p class="big l" id="heroRoth">0</p>
+          <div id="winL"></div>
+        </div>
+        <div class="mid">
+          <p class="midlabel">What you keep</p>
+          <p class="midyears" id="midYears"></p>
+        </div>
+        <div class="side r">
+          <p class="eyebrow r">401(k) first</p>
+          <p class="sub">Match, then max the 401(k), then the Roth</p>
+          <p class="big r" id="heroTrad">0</p>
+          <div id="winR"></div>
+        </div>
+      </div>
+      <div id="ledger"></div>
+    </div>
+  </section>
 
 </main>
 
 <footer>
-  <p><strong>How the two sides are made comparable.</strong> Both paths spend the same after-tax dollars every year. A pre-tax 401(k) dollar costs less out of pocket, so the 401(k) side affords a larger gross contribution off the same paycheck hit. Anything that will not fit inside an IRS cap goes to a taxable brokerage account, where dividends are taxed each year and gains are taxed at the end. The <em>Total out of pocket</em> row proves the two costs tie.</p>
-  <p>Limits are 2026 figures from IRS Notice 2025-67 and are indexed forward by the cost-of-living input. The employer match lands in the pre-tax bucket. Withdrawals are modeled as one effective rate on the whole balance, which is conservative, since real drawdown spreads across brackets. Estimates only, not tax advice.</p>
+  <p><strong>Why so few inputs.</strong> The switch point is your marginal rate today, and nothing else moves it. A Roth dollar and an equal-cost pre-tax dollar grow by the same factor, so return and horizon divide straight out. The contribution limits do not tilt it either: both orders shelter the same total take-home dollars, just in different buckets, so the caps cancel as well. Only the two tax rates survive. Salary, savings rate, age, and return are still here because they set how much the choice is worth, not which way it goes.</p>
+  <p><strong>The match is not part of the decision.</strong> It is captured in full under either order, so it cancels too. It is shown because it is the largest single number on the page, not because it changes the answer.</p>
+  <p><strong>One real limit.</strong> This compares a Roth IRA against a pre-tax 401(k). If your plan offers a Roth 401(k), that is a different question with a different answer, because a Roth 401(k) shelters more per dollar of contribution room than a pre-tax one does.</p>
+  <p>Both orders spend identical take-home dollars each year. The <em>Total out of pocket</em> row proves it. Limits are 2026 figures from IRS Notice 2025-67. Employer contributions land in the pre-tax bucket. Withdrawals use one effective rate on the whole balance, which is conservative, since real drawdown spreads across brackets. Estimates only, not tax advice.</p>
 </footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Assumptions">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Inputs">
   <div class="drawerhead">
-    <h2>Assumptions</h2>
-    <button class="x" id="closeBtn" aria-label="Close assumptions">&times;</button>
+    <h2>Inputs</h2>
+    <button class="x" id="closeBtn" aria-label="Close">&times;</button>
   </div>
   <div class="drawerbody">
 
     <fieldset>
-      <legend>You</legend>
-      <div class="f"><label for="currentAge">Age now</label><input type="number" id="currentAge" value="35" min="16" max="85"></div>
+      <legend>The two that decide it</legend>
+      <div class="f"><label for="taxNow">Marginal rate now<span class="hint">Your top bracket today</span></label><input type="number" id="taxNow" value="24" step="1"></div>
+      <div class="f"><label for="taxRet">Effective rate in retirement<span class="hint">Average rate you expect on withdrawals</span></label><input type="number" id="taxRet" value="22" step="1"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How much and how long</legend>
+      <div class="f"><label for="salary">Salary<span class="hint">Gross, this year</span></label><input type="number" id="salary" value="120000" step="1000"></div>
+      <div class="f"><label for="savingsRate">Savings rate<span class="hint">Percent of gross pay you give up in take-home, including what you defer for the match</span></label><input type="number" id="savingsRate" value="15" step="0.5"></div>
+      <div class="f"><label for="currentAge">Age now</label><input type="number" id="currentAge" value="45" min="16" max="85"></div>
       <div class="f"><label for="retirementAge">Retirement age</label><input type="number" id="retirementAge" value="65" min="20" max="90"></div>
-      <div class="f"><label for="startingSalary">Salary<span class="hint">Gross, this year</span></label><input type="number" id="startingSalary" value="95000" step="1000"></div>
-      <div class="f"><label for="salaryGrowth">Salary growth<span class="hint">Percent per year</span></label><input type="number" id="salaryGrowth" value="3" step="0.1"></div>
     </fieldset>
 
     <fieldset>
-      <legend>What you save</legend>
-      <div class="f"><label for="savingsRate">Savings rate<span class="hint">Percent of salary, after tax</span></label><input type="number" id="savingsRate" value="10" step="0.5"></div>
-      <div class="f"><label for="fixedSavings">Or fixed amount<span class="hint">Per year. Overrides the rate</span></label><input type="number" id="fixedSavings" value="0" step="500"></div>
-      <div class="f"><label for="startRoth">Roth balance today</label><input type="number" id="startRoth" value="0" step="1000"></div>
-      <div class="f"><label for="startTrad">401(k) balance today</label><input type="number" id="startTrad" value="0" step="1000"></div>
+      <legend>Sets the size, not the direction</legend>
+      <div class="f"><label for="expectedReturn">Expected return<span class="hint">Nominal, per year. Scales how much the choice is worth, never which way it goes</span></label><input type="number" id="expectedReturn" value="7" step="0.1"></div>
     </fieldset>
 
     <fieldset>
-      <legend>Employer match</legend>
-      <div class="f"><label for="m1r">First tier<span class="hint">Match rate, then percent of salary</span></label>
-        <span class="pair"><input type="number" id="m1r" value="100" step="5"><input type="number" id="m1c" value="3" step="0.5"></span></div>
-      <div class="f"><label for="m2r">Second tier</label>
-        <span class="pair"><input type="number" id="m2r" value="50" step="5"><input type="number" id="m2c" value="2" step="0.5"></span></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Markets</legend>
-      <div class="f"><label for="expectedReturn">Expected return<span class="hint">Nominal, per year</span></label><input type="number" id="expectedReturn" value="7" step="0.1"></div>
-      <div class="f"><label for="inflation">Inflation</label><input type="number" id="inflation" value="2.5" step="0.1"></div>
-      <div class="f"><label for="dividendYield">Dividend yield<span class="hint">Taxed yearly in the brokerage</span></label><input type="number" id="dividendYield" value="1.8" step="0.1"></div>
-      <div class="f"><label for="limitCola">IRS limit growth</label><input type="number" id="limitCola" value="2" step="0.1"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Taxes</legend>
-      <div class="f"><label for="taxNow">Marginal rate now</label><input type="number" id="taxNow" value="24" step="1"></div>
-      <div class="f"><label for="taxRet">Effective rate in retirement</label><input type="number" id="taxRet" value="22" step="1"></div>
-      <div class="f"><label for="capGains">Capital gains rate</label><input type="number" id="capGains" value="15" step="1"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Method</legend>
-      <div class="f"><label for="mode">Contributions matched by</label>
-        <select id="mode">
-          <option value="cost">Equal cost after tax</option>
-          <option value="gross">Equal gross dollars</option>
-        </select></div>
-      <div class="f"><label for="applyLimits">Enforce IRS limits</label>
-        <select id="applyLimits"><option value="1">Yes</option><option value="0">No</option></select></div>
-      <div class="f"><label for="useSide">Invest the overflow</label>
-        <select id="useSide"><option value="1">Taxable brokerage</option><option value="0">Spend it</option></select></div>
-      <p class="note">2026 limits: 401(k) deferral 24,500 with an 8,000 catch-up at 50 and 11,250 at 60 through 63. IRA 7,500 with a 1,100 catch-up at 50.</p>
+      <legend>Fixed in the code</legend>
+      <p class="fixed">
+        Match <span>100%</span> of the first <span>6%</span> of pay<br>
+        Employer bonus <span>2.5%</span> of pay regardless<br>
+        <em>2026 limits</em> 401(k) <span>24,500</span>, IRA <span>7,500</span><br>
+        <em>Catch-up</em> <span>8,000</span> at 50, <span>11,250</span> at 60 to 63, IRA <span>1,100</span> at 50<br>
+        <em>Also fixed</em> salary growth 3%, limit growth 2%, capital gains 15%, dividend yield 1.8%
+      </p>
     </fieldset>
 
   </div>
@@ -398,197 +357,144 @@ footer strong{color:var(--ink2);font-weight:600}
 <script>
 "use strict";
 
-/* ---------------------------------------------------------------
-   IRS limits, tax year 2026 (Notice 2025-67)
---------------------------------------------------------------- */
-var LIMIT_401K_BASE = 24500;
-var CATCHUP_401K_50 = 8000;
-var CATCHUP_401K_60_63 = 11250;
-var LIMIT_IRA_BASE = 7500;
-var CATCHUP_IRA_50 = 1100;
+/* ===============================================================
+   YOUR PLAN. Change these three lines if the plan changes.
+=============================================================== */
+var MATCH_RATE   = 1.00;    /* dollar for dollar */
+var MATCH_CAP    = 0.06;    /* on the first 6% of pay */
+var NONELECTIVE  = 0.025;   /* 2.5% of pay regardless of what you defer */
 
-function limit401k(age, y, cola){
-  var f = Math.pow(1 + cola, y);
-  var base = LIMIT_401K_BASE * f;
-  if (age >= 60 && age <= 63) return base + CATCHUP_401K_60_63 * f;
-  if (age >= 50) return base + CATCHUP_401K_50 * f;
-  return base;
+/* IRS limits, tax year 2026 (Notice 2025-67) */
+var LIMIT_401K = 24500, CU_401K_50 = 8000, CU_401K_60 = 11250;
+var LIMIT_IRA  = 7500,  CU_IRA_50  = 1100;
+
+/* Held fixed on purpose. These move the answer very little. */
+var SALARY_GROWTH = 0.03;
+var LIMIT_COLA    = 0.02;
+var CAP_GAINS     = 0.15;
+var DIV_YIELD     = 0.018;
+
+function cap401(age, y){
+  var f = Math.pow(1 + LIMIT_COLA, y), b = LIMIT_401K * f;
+  if (age >= 60 && age <= 63) return b + CU_401K_60 * f;
+  if (age >= 50) return b + CU_401K_50 * f;
+  return b;
 }
-
-function limitIra(age, y, cola){
-  var f = Math.pow(1 + cola, y);
-  var base = LIMIT_IRA_BASE * f;
-  if (age >= 50) return base + CATCHUP_IRA_50 * f;
-  return base;
-}
-
-function employerMatch(salary, deferral, tiers){
-  if (salary <= 0) return 0;
-  var pct = deferral / salary, out = 0, used = 0;
-  for (var i = 0; i < tiers.length; i++){
-    var rate = tiers[i][0], cap = tiers[i][1];
-    var avail = Math.max(0, Math.min(pct - used, cap));
-    out += salary * avail * rate;
-    used += cap;
-    if (pct <= used) break;
-  }
-  return out;
+function capIra(age, y){
+  var f = Math.pow(1 + LIMIT_COLA, y), b = LIMIT_IRA * f;
+  return age >= 50 ? b + CU_IRA_50 * f : b;
 }
 
 /* Taxable brokerage. Dividends taxed yearly, gains taxed at the end. */
-function newSide(cgRate, divYield){
+function newSide(){
   return {
-    value: 0, basis: 0, contributed: 0, cg: cgRate, dy: divYield,
-    add: function(a){ if (a > 0){ this.value += a; this.basis += a; this.contributed += a; } },
-    grow: function(r){
+    value:0, basis:0, put:0,
+    add:function(a){ if (a > 0){ this.value += a; this.basis += a; this.put += a; } },
+    grow:function(r){
       if (this.value <= 0) return;
-      var div = this.value * this.dy;
-      var appr = this.value * (r - this.dy);
-      var net = div * (1 - this.cg);
+      var div = this.value * DIV_YIELD;
+      var appr = this.value * (r - DIV_YIELD);
+      var net = div * (1 - CAP_GAINS);
       this.value += net + appr;
       this.basis += net;
     },
-    afterTax: function(){
-      var gain = Math.max(0, this.value - this.basis);
-      return this.value - gain * this.cg;
+    afterTax:function(){
+      return this.value - Math.max(0, this.value - this.basis) * CAP_GAINS;
     }
   };
 }
 
 /* ---------------------------------------------------------------
-   Core projection
+   One strategy, run to retirement. The match is captured first in
+   both. Only the order of what is left over differs.
 --------------------------------------------------------------- */
-function project(c){
+function run(c, rothFirst){
   var years = c.retirementAge - c.currentAge;
-  if (years <= 0) return null;
-  if (c.taxNow < 0 || c.taxNow >= 1) return null;
-
-  var r = c.expectedReturn;
-  var rothBal = c.startRoth, tradBal = c.startTrad;
-  var rothSide = newSide(c.capGains, c.dividendYield);
-  var tradSide = newSide(c.capGains, c.dividendYield);
-
-  var rothIn = 0, tradIn = 0, match = 0, taxSaved = 0;
-  var rothCost = 0, tradCost = 0;
-  var rothCapped = 0, tradCapped = 0;
-  var salaryEnd = c.startingSalary;
+  var roth = 0, pre = 0, side = newSide();
+  var t = {matchDefer:0, employer:0, extraPre:0, rothIn:0, sideIn:0, cost:0,
+           shortYears:0, y1:null};
 
   for (var y = 0; y < years; y++){
     var age = c.currentAge + y;
-    var salary = c.startingSalary * Math.pow(1 + c.salaryGrowth, y);
-    salaryEnd = salary;
+    var sal = c.salary * Math.pow(1 + SALARY_GROWTH, y);
+    var budget = sal * c.savingsRate;   /* take-home dollars given up */
+    var kCap = cap401(age, y), iCap = capIra(age, y);
+    var keep = 1 - c.taxNow;            /* after-tax cost of a pre-tax dollar */
 
-    var budget = c.fixedSavings > 0
-      ? c.fixedSavings * Math.pow(1 + c.salaryGrowth, y)
-      : salary * c.savingsRate;
+    /* 1. Capture the match. Always first. */
+    var wantDefer = Math.min(sal * MATCH_CAP, kCap);
+    var defer, spent;
+    if (wantDefer * keep <= budget){ defer = wantDefer; spent = wantDefer * keep; }
+    else { defer = budget / keep; spent = budget; t.shortYears++; }
+    var rem = budget - spent;
 
-    var capIra = c.applyLimits ? limitIra(age, y, c.limitCola) : 1e12;
-    var cap401 = c.applyLimits ? limit401k(age, y, c.limitCola) : 1e12;
+    /* Employer money. Match capped at MATCH_CAP, bonus unconditional. */
+    var er = sal * (Math.min(defer / sal, MATCH_CAP) * MATCH_RATE + NONELECTIVE);
 
-    /* Roth: the budget is already after-tax, so it goes in dollar for dollar */
-    var rWant = budget;
-    var rIn = Math.min(rWant, capIra);
-    if (rWant > capIra) rothCapped++;
-    var rOver = budget - rIn;
+    /* 2. Everything above the match, in the chosen order. */
+    var rIn = 0, xPre = 0, room = Math.max(0, kCap - defer);
+    if (rothFirst){
+      rIn = Math.min(rem, iCap); rem -= rIn;
+      xPre = Math.min(rem / keep, room); rem -= xPre * keep;
+    } else {
+      xPre = Math.min(rem / keep, room); rem -= xPre * keep;
+      rIn = Math.min(rem, iCap); rem -= rIn;
+    }
 
-    /* 401k: same after-tax cost, grossed up by the deduction */
-    var tWant = c.mode === "gross" ? budget : budget / (1 - c.taxNow);
-    var tIn = Math.min(tWant, cap401);
-    if (tWant > cap401) tradCapped++;
-    var tCostYr = tIn * (1 - c.taxNow);
-    var tOver = Math.max(0, budget - tCostYr);
-    taxSaved += tIn * c.taxNow;
+    roth += rIn;
+    pre  += defer + xPre + er;
+    side.add(rem);
 
-    var m = employerMatch(salary, tIn, c.matchTiers);
+    t.matchDefer += defer; t.employer += er; t.extraPre += xPre;
+    t.rothIn += rIn; t.sideIn += rem;
+    t.cost += spent + xPre * keep + rIn + rem;
 
-    rothBal += rIn;
-    tradBal += tIn + m;
-    if (c.useSide){ rothSide.add(rOver); tradSide.add(tOver); }
+    if (y === 0){
+      t.y1 = {salary:sal, budget:budget, defer:defer, employer:er,
+              roth:rIn, extraPre:xPre, side:rem, iCap:iCap, kCap:kCap};
+    }
 
-    rothIn += rIn;
-    tradIn += tIn;
-    match += m;
-    rothCost += rIn + (c.useSide ? rOver : 0);
-    tradCost += tCostYr + (c.useSide ? tOver : 0);
-
-    rothBal *= (1 + r);
-    tradBal *= (1 + r);
-    rothSide.grow(r);
-    tradSide.grow(r);
+    roth *= (1 + c.ret); pre *= (1 + c.ret); side.grow(c.ret);
   }
 
-  var rothSideAT = rothSide.afterTax();
-  var tradSideAT = tradSide.afterTax();
-  var tradTaxDue = tradBal * c.taxRet;
-
-  var rothTotal = rothBal + rothSideAT;
-  var tradTotal = (tradBal - tradTaxDue) + tradSideAT;
-  var deflator = Math.pow(1 + c.inflation, years);
-  var breakeven = tradBal > 0 ? 1 - (rothTotal - tradSideAT) / tradBal : NaN;
-
+  var sideAT = side.afterTax();
   return {
-    years: years, salaryEnd: salaryEnd,
-    rothIn: rothIn, tradIn: tradIn, match: match, taxSaved: taxSaved,
-    rothCost: rothCost, tradCost: tradCost,
-    rothBal: rothBal, tradBal: tradBal,
-    rothSide: rothSide.value, tradSide: tradSide.value,
-    rothSideIn: rothSide.contributed, tradSideIn: tradSide.contributed,
-    rothSideAT: rothSideAT, tradSideAT: tradSideAT,
-    rothCgTax: rothSide.value - rothSideAT,
-    tradCgTax: tradSide.value - tradSideAT,
-    tradTaxDue: tradTaxDue,
-    rothTotal: rothTotal, tradTotal: tradTotal,
-    rothPv: rothTotal / deflator, tradPv: tradTotal / deflator,
-    breakeven: breakeven,
-    rothCapped: rothCapped, tradCapped: tradCapped
+    years:years, t:t,
+    roth:roth, pre:pre, side:side.value, sideAT:sideAT,
+    cgTax:side.value - sideAT,
+    incomeTax:pre * c.taxRet,
+    total:roth + pre * (1 - c.taxRet) + sideAT
   };
 }
 
-/* ---------------------------------------------------------------
-   Reading the form
---------------------------------------------------------------- */
-var FIELDS = ["currentAge","retirementAge","startingSalary","salaryGrowth",
-  "savingsRate","fixedSavings","startRoth","startTrad",
-  "m1r","m1c","m2r","m2c",
-  "expectedReturn","inflation","dividendYield","limitCola",
-  "taxNow","taxRet","capGains","mode","applyLimits","useSide"];
+/* Break-even retirement rate. Everything is linear in taxRet. */
+function breakEven(R, K){
+  var A  = (R.roth + R.sideAT) - (K.roth + K.sideAT);
+  var Bp = R.pre - K.pre;
+  if (Math.abs(Bp) < 1e-6) return NaN;
+  return 1 + A / Bp;
+}
 
-var DEFAULTS = {currentAge:35,retirementAge:65,startingSalary:95000,salaryGrowth:3,
-  savingsRate:10,fixedSavings:0,startRoth:0,startTrad:0,
-  m1r:100,m1c:3,m2r:50,m2c:2,
-  expectedReturn:7,inflation:2.5,dividendYield:1.8,limitCola:2,
-  taxNow:24,taxRet:22,capGains:15,mode:"cost",applyLimits:"1",useSide:"1"};
+var FIELDS = ["taxNow","taxRet","salary","savingsRate","currentAge",
+              "retirementAge","expectedReturn"];
+var DEFAULTS = {taxNow:24, taxRet:22, salary:120000, savingsRate:15,
+                currentAge:45, retirementAge:65, expectedReturn:7};
 
 function el(id){ return document.getElementById(id); }
 function num(id){ var v = parseFloat(el(id).value); return isFinite(v) ? v : 0; }
 
 function readConfig(){
   return {
-    currentAge: Math.round(num("currentAge")),
-    retirementAge: Math.round(num("retirementAge")),
-    startingSalary: num("startingSalary"),
-    salaryGrowth: num("salaryGrowth") / 100,
-    savingsRate: num("savingsRate") / 100,
-    fixedSavings: num("fixedSavings"),
-    startRoth: num("startRoth"),
-    startTrad: num("startTrad"),
-    matchTiers: [[num("m1r")/100, num("m1c")/100], [num("m2r")/100, num("m2c")/100]],
-    expectedReturn: num("expectedReturn") / 100,
-    inflation: num("inflation") / 100,
-    dividendYield: num("dividendYield") / 100,
-    limitCola: num("limitCola") / 100,
     taxNow: num("taxNow") / 100,
     taxRet: num("taxRet") / 100,
-    capGains: num("capGains") / 100,
-    mode: el("mode").value,
-    applyLimits: el("applyLimits").value === "1",
-    useSide: el("useSide").value === "1"
+    salary: num("salary"),
+    savingsRate: num("savingsRate") / 100,
+    currentAge: Math.round(num("currentAge")),
+    retirementAge: Math.round(num("retirementAge")),
+    ret: num("expectedReturn") / 100
   };
 }
 
-/* ---------------------------------------------------------------
-   Formatting
---------------------------------------------------------------- */
 var FMT = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
 function money(x){
   if (!isFinite(x)) return "-";
@@ -596,66 +502,127 @@ function money(x){
   return (x < 0 ? "-" : "") + "$" + FMT.format(Math.abs(x));
 }
 function pct(x){ return (x * 100).toFixed(1) + "%"; }
-
-/* ---------------------------------------------------------------
-   Ledger rendering
---------------------------------------------------------------- */
-function buildSections(r){
-  return [
-    {title: "Contributions", rows: [
-      {label:"Into the retirement account", l:r.rothIn, t:r.tradIn},
-      {label:"Employer match", l:0, t:r.match},
-      {label:"Into the taxable brokerage", l:r.rothSideIn, t:r.tradSideIn},
-      {label:"Income tax deferred", l:0, t:r.taxSaved},
-      {label:"Total out of pocket", l:r.rothCost, t:r.tradCost, total:true}
-    ]},
-    {title: "Balance at retirement", rows: [
-      {label:"Retirement account", l:r.rothBal, t:r.tradBal},
-      {label:"Taxable brokerage", l:r.rothSide, t:r.tradSide},
-      {label:"Gross total", l:r.rothBal + r.rothSide, t:r.tradBal + r.tradSide, total:true}
-    ]},
-    {title: "Taxes at retirement", rows: [
-      {label:"Income tax on withdrawal", l:0, t:-r.tradTaxDue, neg:true},
-      {label:"Capital gains tax", l:-r.rothCgTax, t:-r.tradCgTax, neg:true},
-      {label:"Total tax", l:-r.rothCgTax, t:-(r.tradTaxDue + r.tradCgTax), total:true, neg:true}
-    ]}
-  ];
+function pctShort(x){
+  var v = x * 100;
+  return (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1)) + "%";
 }
 
-function renderLedger(r){
-  var secs = buildSections(r);
+/* ---------------------------------------------------------------
+   This year's order
+--------------------------------------------------------------- */
+function renderFall(win, c, rothFirst, tie){
+  var y = win.t.y1, keep = 1 - c.taxNow, rows = [], i;
+
+  rows.push({k:"free", n:"Defer " + pctShort(MATCH_CAP) + " to the 401(k)",
+    d:"Pre-tax. This is the price of the match, so it comes first no matter what.",
+    v:y.defer, c:"costs " + money(y.defer * keep) + " take-home"});
+
+  rows.push({k:"free", n:"Employer match and bonus",
+    d:pctShort(MATCH_CAP) + " matched at " + pctShort(MATCH_RATE) + ", plus " +
+      pctShort(NONELECTIVE) + " of pay you get either way.",
+    v:y.employer, c:"costs you nothing"});
+
+  var rothStep = {k:"roth", n:"Roth IRA",
+    d:"After-tax going in, nothing owed coming out. Capped at " +
+      money(y.iCap) + " this year.",
+    v:y.roth, c:"costs " + money(y.roth) + " take-home"};
+  var preStep = {k:"trad", n:"More pre-tax 401(k)",
+    d:"On top of the match deferral, up to " + money(y.kCap) + " total.",
+    v:y.extraPre, c:"costs " + money(y.extraPre * keep) + " take-home"};
+
+  if (rothFirst){ rows.push(rothStep); rows.push(preStep); }
+  else { rows.push(preStep); rows.push(rothStep); }
+
+  if (y.side > 0.5){
+    rows.push({k:"tax", n:"Taxable brokerage",
+      d:"Both shelters are full. Everything past this point lands here.",
+      v:y.side, c:"costs " + money(y.side) + " take-home"});
+  }
+
+  var max = 0;
+  for (i = 0; i < rows.length; i++) if (rows[i].v > max) max = rows[i].v;
+
+  var html = "";
+  for (i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if (i === 2){
+      html += '<p class="switch key">' + (tie ? "Then, in either order"
+        : (rothFirst ? "The switch point" : "The switch point")) + "</p>";
+    }
+    if (i === 3 && r.v > 0.5 && !tie){
+      html += '<p class="switch">Only once the one above is full</p>';
+    }
+    var w = max > 0 ? (r.v / max * 100) : 0;
+    if (r.v < 0.5){
+      r.d = "Nothing reaches this step. The buckets above absorb the whole budget.";
+      r.c = "nothing left this year";
+      r.k = "tax";
+    }
+    html += '<div class="step st-' + r.k + '">'
+      + '<span class="ord">' + (i + 1) + "</span>"
+      + '<div><p class="nm">' + r.n + '</p><p class="ds">' + r.d + "</p>"
+      + '<div class="track"><i style="width:' + w.toFixed(1) + '%"></i></div></div>'
+      + '<div><span class="money">' + money(r.v) + '</span>'
+      + '<span class="cost">' + r.c + "</span></div></div>";
+  }
+  el("steps").innerHTML = html;
+
+  el("fallNote").textContent =
+    "Salary " + money(y.salary) + ", and you give up " + money(y.budget) +
+    " of take-home. Here is where every dollar of it lands, in order.";
+}
+
+/* ---------------------------------------------------------------
+   Split ledger
+--------------------------------------------------------------- */
+function renderLedger(R, K){
+  var secs = [
+    {title:"Contributions", rows:[
+      {label:"Deferred to earn the match", l:R.t.matchDefer, t:K.t.matchDefer},
+      {label:"Employer match and bonus",   l:R.t.employer,   t:K.t.employer},
+      {label:"Extra pre-tax 401(k)",       l:R.t.extraPre,   t:K.t.extraPre},
+      {label:"Roth IRA",                   l:R.t.rothIn,     t:K.t.rothIn},
+      {label:"Taxable brokerage",          l:R.t.sideIn,     t:K.t.sideIn},
+      {label:"Total out of pocket",        l:R.t.cost,       t:K.t.cost, total:true}
+    ]},
+    {title:"Balance at retirement", rows:[
+      {label:"Pre-tax 401(k)",    l:R.pre,  t:K.pre},
+      {label:"Roth IRA",          l:R.roth, t:K.roth},
+      {label:"Taxable brokerage", l:R.side, t:K.side},
+      {label:"Gross total", l:R.pre + R.roth + R.side,
+       t:K.pre + K.roth + K.side, total:true}
+    ]},
+    {title:"Taxes at retirement", rows:[
+      {label:"Income tax on withdrawal", l:-R.incomeTax, t:-K.incomeTax, neg:true},
+      {label:"Capital gains tax",        l:-R.cgTax,     t:-K.cgTax,     neg:true},
+      {label:"Total tax", l:-(R.incomeTax + R.cgTax), t:-(K.incomeTax + K.cgTax),
+       total:true, neg:true}
+    ]}
+  ];
+
   var html = "";
   for (var s = 0; s < secs.length; s++){
-    var sec = secs[s];
-    var max = 0;
-    for (var i = 0; i < sec.rows.length; i++){
+    var sec = secs[s], max = 0, i;
+    for (i = 0; i < sec.rows.length; i++){
       var d = Math.abs(Math.abs(sec.rows[i].l) - Math.abs(sec.rows[i].t));
       if (d > max) max = d;
     }
     html += '<div class="section"><p class="sectionhead">' + sec.title + "</p>";
-    for (var j = 0; j < sec.rows.length; j++){
-      var row = sec.rows[j];
-      var la = Math.abs(row.l), ta = Math.abs(row.t);
-      var delta = la - ta;
-      var w = max > 0 ? Math.min(78, Math.abs(delta) / max * 78) : 0;
-      var bar = "";
-      if (w > 0.6){
-        bar = delta > 0
-          ? '<i class="l" style="width:' + w.toFixed(1) + 'px"></i>'
-          : '<i class="r" style="width:' + w.toFixed(1) + 'px"></i>';
-      }
-      var cls = function(v){
-        var k = "val";
-        if (Math.abs(v) < 0.5) k += " zero";
-        else if (row.neg) k += " neg";
-        return k;
+    for (i = 0; i < sec.rows.length; i++){
+      var row = sec.rows[i];
+      var delta = Math.abs(row.l) - Math.abs(row.t);
+      var w = max > 0 ? Math.min(70, Math.abs(delta) / max * 70) : 0;
+      var bar = w > 0.6
+        ? '<i class="' + (delta > 0 ? "l" : "r") + '" style="width:' + w.toFixed(1) + 'px"></i>'
+        : "";
+      var cl = function(v){
+        return "val" + (Math.abs(v) < 0.5 ? " zero" : (row.neg ? " neg" : ""));
       };
       html += '<div class="row line' + (row.total ? " total" : "") + '">'
-        + '<div class="' + cls(row.l) + ' l">' + money(row.l) + "</div>"
+        + '<div class="' + cl(row.l) + ' l">' + money(row.l) + "</div>"
         + '<div class="gut"><span class="gutlabel">' + row.label + "</span>"
         + '<span class="spine">' + bar + "</span></div>"
-        + '<div class="' + cls(row.t) + ' r">' + money(row.t) + "</div>"
-        + "</div>";
+        + '<div class="' + cl(row.t) + ' r">' + money(row.t) + "</div></div>";
     }
     html += "</div>";
   }
@@ -663,126 +630,113 @@ function renderLedger(r){
 }
 
 /* ---------------------------------------------------------------
-   Hero number tween
+   Update
 --------------------------------------------------------------- */
-var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var tweens = {};
-function setNum(id, target){
-  var node = el(id);
-  if (reduce){ node.textContent = money(target); tweens[id] = target; return; }
-  var from = tweens[id] === undefined ? target : tweens[id];
-  var start = performance.now(), dur = 420;
-  function step(now){
-    var p = Math.min(1, (now - start) / dur);
-    var e = 1 - Math.pow(1 - p, 3);
-    node.textContent = money(from + (target - from) * e);
-    if (p < 1) requestAnimationFrame(step);
+function update(){
+  var c = readConfig();
+
+  if (c.retirementAge <= c.currentAge || c.taxNow < 0 || c.taxNow >= 1){
+    el("verdict").textContent = "Check the ages and the tax rate.";
+    el("lede").textContent = "Retirement age has to be later than your age now, and the marginal rate has to be under 100 percent.";
+    return;
   }
-  tweens[id] = target;
-  requestAnimationFrame(step);
-}
 
-/* ---------------------------------------------------------------
-   Verdict
---------------------------------------------------------------- */
-function renderVerdict(r, c){
-  var diff = r.rothTotal - r.tradTotal;
-  var pvDiff = r.rothPv - r.tradPv;
-  var h = el("verdictLine"), p = el("verdictSub");
+  var R = run(c, true), K = run(c, false);
+  var diff = R.total - K.total;
+  var tie = Math.abs(diff) < 1;
+  var rothFirst = diff > 0;
+  var win = rothFirst ? R : K;
+  var be = breakEven(R, K);
 
-  if (Math.abs(diff) < 1){
-    h.innerHTML = "The two land in the same place.";
-    p.textContent = "At these assumptions neither account has an edge worth acting on.";
-  } else if (diff > 0){
-    h.innerHTML = 'The Roth IRA keeps <span class="amt" style="color:var(--roth)">'
-      + money(diff) + "</span> more.";
-    p.textContent = "That is " + money(pvDiff) + " in today's dollars, after every tax is paid.";
+  var v = el("verdict"), lede = el("lede");
+  if (tie){
+    v.textContent = "The order does not matter here.";
+    lede.innerHTML = "Both orders end in exactly the same place, either because your budget "
+      + "stops at the match or because it is large enough to fill both shelters anyway. "
+      + "Pick whichever is easier to automate.";
+  } else if (rothFirst){
+    v.innerHTML = 'Fill the Roth IRA <span style="color:var(--roth)">before</span> adding to the 401(k).';
+    lede.innerHTML = "Worth <b>" + money(diff) + "</b> more by retirement than the other way round. "
+      + "The match still comes first either way.";
   } else {
-    h.innerHTML = 'The traditional 401(k) keeps <span class="amt" style="color:var(--trad)">'
-      + money(-diff) + "</span> more.";
-    p.textContent = "That is " + money(-pvDiff) + " in today's dollars, after every tax is paid.";
+    v.innerHTML = 'Max the 401(k) <span style="color:var(--trad)">before</span> funding the Roth IRA.';
+    lede.innerHTML = "Worth <b>" + money(-diff) + "</b> more by retirement than the other way round. "
+      + "The match still comes first either way.";
   }
 
-  var be = el("beNum"), cap = el("beCap");
-  if (!isFinite(r.breakeven)){
-    be.textContent = "-"; cap.textContent = "";
-  } else if (r.breakeven < 0){
-    be.textContent = "None";
-    be.style.color = "var(--trad)";
-    cap.textContent = "The 401(k) cannot catch up even at a zero percent retirement tax rate.";
-  } else if (r.breakeven > 1){
-    be.textContent = "None";
-    be.style.color = "var(--roth)";
-    cap.textContent = "The Roth cannot catch up at any realistic retirement tax rate.";
+  var bn = el("beNum"), bc = el("beCap"), bl = el("beLab");
+  if (!isFinite(be) || tie){
+    bn.textContent = "n/a";
+    bn.style.color = "var(--ink3)";
+    bl.textContent = "No switch point";
+    bc.innerHTML = "Your budget either stops at the match or is large enough to fill both "
+      + "shelters completely. Either way there is nothing left over to allocate, so the "
+      + "order has nothing to act on.";
   } else {
-    be.textContent = pct(r.breakeven);
-    be.style.color = r.breakeven > c.taxRet ? "var(--trad)" : "var(--roth)";
-    cap.textContent = "Break-even retirement tax rate. Below it the 401(k) wins, above it the Roth wins. "
-      + "You assumed " + pct(c.taxRet) + ".";
+    bn.textContent = pct(be);
+    bn.style.color = c.taxRet > be ? "var(--roth)" : "var(--trad)";
+    bl.textContent = "Switch point";
+    var gap = Math.abs(be - c.taxRet) * 100;
+    bc.innerHTML = "That is just your marginal rate today. Pay less than <b>" + pct(be)
+      + "</b> in retirement and the deduction wins. Pay more and the Roth wins. You assumed <b>"
+      + pct(c.taxRet) + "</b>, which is " + gap.toFixed(1) + " points "
+      + (c.taxRet < be ? "below" : "above") + " the line. Return, horizon, and the "
+      + "contribution limits do not move this line. They only set how much the choice is worth.";
   }
 
-  var f = "";
-  if (r.rothCapped) f += '<span class="flag warn">IRA limit binding in ' + r.rothCapped + " of " + r.years + " years</span> ";
-  if (r.tradCapped) f += '<span class="flag warn">401(k) limit binding in ' + r.tradCapped + " of " + r.years + " years</span>";
-  el("flags").innerHTML = f;
-}
+  var lk = el("locked");
+  if (win.t.shortYears > 0){
+    lk.className = "locked alert";
+    el("lockTag").textContent = "Fix this first";
+    el("lockAmt").textContent = money(win.t.employer);
+    el("lockTxt").textContent = "Your savings rate is too low to defer the full "
+      + pctShort(MATCH_CAP) + " in " + win.t.shortYears + " of " + win.years
+      + " years, so part of the match walks away. Nothing else on this page is worth as much as raising the rate until this clears.";
+  } else {
+    lk.className = "locked";
+    el("lockTag").textContent = "Locked in";
+    el("lockAmt").textContent = money(win.t.employer);
+    el("lockTxt").textContent = "Total employer money over " + win.years
+      + " years, captured in full under either order. It cancels out of the decision, which is exactly why it sits outside it.";
+  }
 
-/* ---------------------------------------------------------------
-   Wiring
---------------------------------------------------------------- */
-function save(){
+  renderFall(win, c, rothFirst, tie);
+  renderLedger(R, K);
+  el("heroRoth").textContent = money(R.total);
+  el("heroTrad").textContent = money(K.total);
+  el("midYears").textContent = "after " + R.years + " years";
+  el("winL").innerHTML = (rothFirst && !tie) ? '<span class="win">Winner</span>' : "";
+  el("winR").innerHTML = (!rothFirst && !tie) ? '<span class="win">Winner</span>' : "";
+
   try {
     var o = {};
     for (var i = 0; i < FIELDS.length; i++) o[FIELDS[i]] = el(FIELDS[i]).value;
-    localStorage.setItem("rvk", JSON.stringify(o));
+    localStorage.setItem("nextdollar", JSON.stringify(o));
   } catch (e) {}
 }
 
-function load(){
-  try {
-    var raw = localStorage.getItem("rvk");
-    if (!raw) return;
-    var o = JSON.parse(raw);
-    for (var i = 0; i < FIELDS.length; i++){
-      if (o[FIELDS[i]] !== undefined) el(FIELDS[i]).value = o[FIELDS[i]];
+try {
+  var raw = localStorage.getItem("nextdollar");
+  if (raw){
+    var saved = JSON.parse(raw);
+    for (var q = 0; q < FIELDS.length; q++){
+      if (saved[FIELDS[q]] !== undefined) el(FIELDS[q]).value = saved[FIELDS[q]];
     }
-  } catch (e) {}
-}
-
-function update(){
-  var c = readConfig();
-  var r = project(c);
-  if (!r){
-    el("verdictLine").textContent = "Check the ages and the tax rate.";
-    el("verdictSub").textContent = "Retirement age must be later than your age now, and the marginal rate must be under 100 percent.";
-    return;
   }
-  setNum("heroRoth", r.rothTotal);
-  setNum("heroTrad", r.tradTotal);
-  el("midYears").textContent = "after " + r.years + " years";
-  el("pvRoth").textContent = money(r.rothPv);
-  el("pvTrad").textContent = money(r.tradPv);
-  renderLedger(r);
-  renderVerdict(r, c);
-  save();
-}
+} catch (e) {}
 
-for (var i = 0; i < FIELDS.length; i++){
-  el(FIELDS[i]).addEventListener("input", update);
-  el(FIELDS[i]).addEventListener("change", update);
+for (var j = 0; j < FIELDS.length; j++){
+  el(FIELDS[j]).addEventListener("input", update);
+  el(FIELDS[j]).addEventListener("change", update);
 }
 
 function openDrawer(){
-  el("drawer").classList.add("open");
-  el("scrim").classList.add("open");
-  el("openBtn").setAttribute("aria-expanded", "true");
-  el("currentAge").focus();
+  el("drawer").classList.add("open"); el("scrim").classList.add("open");
+  el("openBtn").setAttribute("aria-expanded", "true"); el("taxNow").focus();
 }
 function closeDrawer(){
-  el("drawer").classList.remove("open");
-  el("scrim").classList.remove("open");
-  el("openBtn").setAttribute("aria-expanded", "false");
-  el("openBtn").focus();
+  el("drawer").classList.remove("open"); el("scrim").classList.remove("open");
+  el("openBtn").setAttribute("aria-expanded", "false"); el("openBtn").focus();
 }
 el("openBtn").addEventListener("click", openDrawer);
 el("closeBtn").addEventListener("click", closeDrawer);
@@ -791,13 +745,11 @@ el("scrim").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && el("drawer").classList.contains("open")) closeDrawer();
 });
-
 el("resetBtn").addEventListener("click", function(){
   for (var k in DEFAULTS) el(k).value = DEFAULTS[k];
   update();
 });
 
-load();
 update();
 </script>
 </body>
